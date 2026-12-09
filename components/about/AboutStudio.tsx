@@ -35,11 +35,11 @@ export function AboutStudio() {
               duration: prefersReducedMotion ? 0 : 0.65,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="dark-panel about-portrait-panel relative mx-auto aspect-[4/5] w-full max-w-[440px] overflow-hidden rounded-[2rem] sm:rounded-[2.5rem]"
+            className="dark-panel about-portrait-panel relative mx-auto aspect-[4/3] w-full max-w-[440px] overflow-hidden rounded-[2rem] sm:rounded-[2.5rem]"
           >
             <Image
               src={siteConfig.photographerHeroCutout}
-              alt={`${siteConfig.brandName} with her camera`}
+              alt="Shikha Kiran with her camera"
               fill
               priority
               sizes="(max-width: 1024px) 90vw, 36vw"

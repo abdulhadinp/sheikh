@@ -9,7 +9,7 @@ export const siteConfig = {
   description:
     'Portrait and street photography shaped by patient observation, everyday life, and the stories found in small moments.',
   email: 'studio@clairemoreau.photo',
-  photographerHeroCutout: '/images/photographer-hero-cutout.png',
+  photographerHeroCutout: '/images/shikha-kiran-cutout.png',
   navLinks: [
     { label: 'Home', href: '/' },
     { label: 'Portraits', href: '/portraits' },

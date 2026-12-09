@@ -30,8 +30,8 @@ export function HomeShowcase() {
   const heroScrollProgress = useMotionValue(0);
   const photographerOpacity = useTransform(
     heroScrollProgress,
-    [0, 0.22, 0.85, 1],
-    [1, 1, 0.2, 0]
+    [0, 0.12, 0.72, 0.95],
+    [1, 1, 0.18, 0]
   );
 
   useEffect(() => {
@@ -177,7 +177,7 @@ export function HomeShowcase() {
 
         <motion.div
           style={{ opacity: photographerOpacity }}
-          className="home-portrait-fade pointer-events-none absolute bottom-0 left-[75%] z-20 aspect-[470/930] w-[min(72vw,48svh)] -translate-x-1/2 sm:left-[66%] sm:w-[min(56vw,50svh)]"
+          className="home-portrait-fade pointer-events-none absolute bottom-0 left-[75%] z-20 aspect-[6/5] w-[min(74vw,44svh)] -translate-x-1/2 sm:left-[66%] sm:w-[min(52vw,62svh)]"
         >
           <motion.div
             initial={{ opacity: 0, y: 28 }}
@@ -190,10 +190,10 @@ export function HomeShowcase() {
           >
             <Image
               src={siteConfig.photographerHeroCutout}
-              alt="Claire Moreau holding her camera"
+              alt="Shikha Kiran with her camera"
               fill
               priority
-              sizes="(max-width: 640px) 82vw, 50vh"
+              sizes="(max-width: 640px) 74vw, min(52vw, 62vh)"
               className="object-contain object-bottom drop-shadow-[0_24px_60px_rgba(0,0,0,0.4)]"
             />
           </motion.div>
