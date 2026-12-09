@@ -194,6 +194,12 @@ html.dark {
   );
 }
 
+@media (max-width: 639px) {
+  html:not(.dark) .hero-copy-panel::before {
+    display: none;
+  }
+}
+
 .home-portrait-fade {
   will-change: opacity;
 }
