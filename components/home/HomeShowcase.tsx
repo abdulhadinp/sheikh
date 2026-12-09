@@ -177,7 +177,7 @@ export function HomeShowcase() {
 
         <motion.div
           style={{ opacity: photographerOpacity }}
-          className="home-portrait-fade pointer-events-none absolute bottom-0 left-[75%] z-20 aspect-[6/5] w-[min(74vw,44svh)] -translate-x-1/2 sm:left-[66%] sm:w-[min(52vw,62svh)]"
+          className="home-portrait-fade pointer-events-none absolute bottom-0 left-[80%] z-20 aspect-[6/5] w-[min(62vw,44svh)] -translate-x-1/2 sm:left-[66%] sm:w-[min(52vw,62svh)]"
         >
           <motion.div
             initial={{ opacity: 0, y: 28 }}
@@ -193,7 +193,7 @@ export function HomeShowcase() {
               alt="Shikha Kiran with her camera"
               fill
               priority
-              sizes="(max-width: 640px) 74vw, min(52vw, 62vh)"
+              sizes="(max-width: 640px) 62vw, min(52vw, 62vh)"
               className="object-contain object-bottom drop-shadow-[0_24px_60px_rgba(0,0,0,0.4)]"
             />
           </motion.div>
@@ -225,7 +225,7 @@ export function HomeShowcase() {
                 Photographs shaped by patient observation—people, places, and the
                 everyday details that might otherwise go unnoticed.
               </p>
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   href="/portraits"
                   className="home-primary-button inline-flex min-h-12 items-center gap-3 rounded-full px-5 text-sm font-medium transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#315d96] dark:focus-visible:outline-white"
