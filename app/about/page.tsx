@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { AboutStudio } from '@/components/about/AboutStudio';
 
 export const metadata: Metadata = {
-  title: 'About & Studio',
+  title: 'Behind the Lens',
   description:
-    'Artistic philosophy, medium-format optical kit, exhibitions, and client collaborations of portrait photographer Claire Moreau.',
+    'The personal story behind a photographer drawn to portraiture, street photography, and the details of everyday life.',
 };
 
 export default function AboutPage() {

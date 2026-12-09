@@ -2,235 +2,155 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Moon, Sun } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { siteConfig } from '@/data/siteConfig';
-import { AmbientGlassBackdrop } from '@/components/ui/AmbientGlassBackdrop';
 import { Footer } from '@/components/ui/Footer';
-import { useGlassTheme } from '@/components/ui/ThemeProvider';
+
+const chapterTitles = [
+  'A camera at home',
+  'A film camera, a new direction',
+  'Learning to see the city',
+  'People, places, and small moments',
+  'An eye before equipment',
+  'A journey still unfolding',
+];
 
 export function AboutStudio() {
-  const { isDark, toggleTheme } = useGlassTheme();
+  const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div className="relative min-h-screen pt-28 sm:pt-32">
-      <AmbientGlassBackdrop />
+    <div className="about-page relative min-h-screen overflow-hidden pt-28 sm:pt-32">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-52 top-24 h-[36rem] w-[36rem] rounded-full bg-[#2c67b4]/15 blur-[120px]"
+      />
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Asymmetric Editorial Hero Split */}
-        <section className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
-          {/* Left: Frosted Glass Portrait Card of Photographer */}
-          <div className="lg:col-span-5">
-            <div className="glass-surface flex h-full flex-col rounded-[28px] p-3.5">
-              <div className="relative aspect-[3/4] w-full flex-1 overflow-hidden rounded-[20px] bg-[#E5E8EF] dark:bg-[#141926] lg:min-h-[480px]">
-                <Image
-                  src={siteConfig.photographerPortrait}
-                  alt="Claire Moreau in her Le Marais daylight studio holding a medium format camera"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 92vw, 40vw"
-                  referrerPolicy="no-referrer"
-                  className="object-cover object-center"
-                />
-              </div>
-              <div className="flex items-center justify-between px-2 pt-3.5 pb-1 text-xs text-[#5A6170] dark:text-[#9AA3B5]">
-                <span>{siteConfig.brandName} · Founder &amp; Principal</span>
-                <span className="font-mono tabular-nums">Le Marais, Paris</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Artistic Philosophy & Studio Practice */}
-          <div className="flex flex-col justify-between py-2 lg:col-span-7">
-            <div>
-              <div className="flex items-center justify-between gap-4">
-                <p className="text-xs font-medium text-[#5A6170] dark:text-[#9AA3B5]">
-                  {siteConfig.philosophy.kicker} · Est. 2018
-                </p>
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  className="glass-surface inline-flex min-h-[38px] items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-[#111318] transition-colors hover:opacity-85 dark:text-[#F4F5F8] whitespace-nowrap shrink-0"
-                >
-                  {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-                  <span>{isDark ? 'Alabaster' : 'Obsidian'}</span>
-                </button>
-              </div>
-
-              <h1 className="mt-4 text-4xl font-semibold tracking-tight text-[#111318] dark:text-[#F4F5F8] sm:text-5xl text-balance leading-[1.08]">
-                Light bends honesty before it bends{' '}
-                <span className="font-serif font-normal italic">glass.</span>
-              </h1>
-
-              <p className="mt-6 text-base leading-relaxed font-medium text-[#222631] dark:text-[#E2E7F0] sm:text-lg max-w-2xl">
-                {siteConfig.philosophy.lead}
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+        <section className="grid items-center gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.65,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            className="dark-panel about-portrait-panel relative mx-auto aspect-[4/5] w-full max-w-[440px] overflow-hidden rounded-[2rem] sm:rounded-[2.5rem]"
+          >
+            <Image
+              src={siteConfig.photographerHeroCutout}
+              alt={`${siteConfig.brandName} with her camera`}
+              fill
+              priority
+              sizes="(max-width: 1024px) 90vw, 36vw"
+              className="object-contain object-bottom drop-shadow-[0_24px_60px_rgba(0,0,0,0.4)]"
+            />
+            <div className="about-image-caption absolute inset-x-0 bottom-0 px-6 pb-6 pt-16">
+              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#c5d8fa]/75">
+                People · Places · Everyday life
               </p>
-
-              <div className="mt-5 space-y-4 text-sm leading-relaxed text-[#4E5564] dark:text-[#A4AEBF] sm:text-[15px] max-w-2xl">
-                {siteConfig.philosophy.body.map((paragraph, i) => (
-                  <p key={i}>{paragraph}</p>
-                ))}
-              </div>
             </div>
+          </motion.div>
 
-            <div className="mt-10 flex flex-wrap items-center gap-6 border-t border-black/[0.07] pt-7 dark:border-white/[0.09]">
-              <Link
-                href="/contact"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#111318] px-6 py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#232732] dark:bg-white dark:text-[#090B10] dark:hover:bg-[#E7EBF2] whitespace-nowrap shrink-0"
-              >
-                <span>Inquire for a Sitting</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              <Link
-                href="/portraits"
-                className="text-sm font-medium text-[#111318] underline-offset-4 hover:underline dark:text-[#F4F5F8] whitespace-nowrap"
-              >
-                Browse Portrait Archive
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Full-Width Key Practice Figures Strip */}
-        <section
-          aria-label="Practice highlights"
-          className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-4"
-        >
-          {[
-            { value: '140+', label: 'Editorial Commissions (2018–2026)' },
-            { value: '100MP', label: '16-Bit Medium Format Pipeline' },
-            { value: '06', label: 'Solo & Group Museum Exhibitions' },
-            { value: '2', label: 'Daylight Studios · Paris & NYC' },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className="glass-surface rounded-2xl px-5 py-5"
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.65,
+              delay: prefersReducedMotion ? 0 : 0.08,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            className="max-w-3xl"
+          >
+            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#9cbbe8]/70 sm:text-xs">
+              {siteConfig.philosophy.kicker}
+            </p>
+            <h1 className="mt-4 max-w-[12ch] font-serif text-5xl leading-[0.94] tracking-[-0.04em] text-[#f6f4ef] sm:text-7xl">
+              Behind the <span className="italic text-[#a9c8f4]">lens.</span>
+            </h1>
+            <p className="mt-7 max-w-2xl text-base leading-relaxed text-[#d2dced]/80 sm:text-lg">
+              {siteConfig.philosophy.lead}
+            </p>
+            <Link
+              href="/portraits"
+              className="home-link mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#315d96] dark:focus-visible:outline-white"
             >
-              <p className="font-mono text-2xl font-medium tabular-nums text-[#111318] dark:text-[#F4F5F8] sm:text-3xl">
-                {stat.value}
+              Explore the photographs
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </motion.div>
+        </section>
+
+        <section className="mt-24 border-t border-[var(--surface-border)] py-16 sm:mt-32 sm:py-24">
+          <div className="grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
+            <div className="lg:sticky lg:top-32 lg:self-start">
+              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#9cbbe8]/65">
+                A personal history
               </p>
-              <p className="mt-1.5 text-xs text-[#5A6170] dark:text-[#9AA3B5]">
-                {stat.label}
-              </p>
+              <h2 className="mt-3 max-w-sm font-serif text-4xl leading-[0.98] tracking-tight text-[#f6f4ef] sm:text-5xl">
+                The moments that taught me to look.
+              </h2>
             </div>
-          ))}
-        </section>
 
-        {/* Gear & Optical Lighting Kit Breakdown in Glass Cards */}
-        <section className="mt-20">
-          <div className="border-b border-black/[0.07] pb-6 dark:border-white/[0.09]">
-            <p className="text-xs font-medium text-[#5A6170] dark:text-[#9AA3B5]">
-              01. Optical Instrument Inventory
-            </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#111318] dark:text-[#F4F5F8] sm:text-3xl">
-              Camera &amp; Lighting Architecture
-            </h2>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {siteConfig.gearKit.map((gear) => (
-              <div
-                key={gear.model}
-                className="glass-surface flex flex-col justify-between rounded-3xl p-6"
-              >
-                <div>
-                  <p className="text-xs text-[#646B7A] dark:text-[#8E97AA]">
-                    {gear.category}
-                  </p>
-                  <h3 className="mt-2 text-base font-semibold tracking-tight text-[#111318] dark:text-[#F4F5F8]">
-                    {gear.model}
-                  </h3>
-                  <p className="mt-1.5 font-mono text-xs tabular-nums text-[#4E5564] dark:text-[#A4AEBF]">
-                    {gear.spec}
-                  </p>
-                </div>
-                <p className="mt-5 border-t border-black/[0.06] pt-4 text-xs leading-relaxed text-[#5A6170] dark:border-white/[0.08] dark:text-[#9AA3B5]">
-                  {gear.notes}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Exhibition & Publication Timeline */}
-        <section className="mt-20">
-          <div className="border-b border-black/[0.07] pb-6 dark:border-white/[0.09]">
-            <p className="text-xs font-medium text-[#5A6170] dark:text-[#9AA3B5]">
-              02. Recognition &amp; Print
-            </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#111318] dark:text-[#F4F5F8] sm:text-3xl">
-              Selected Exhibitions &amp; Publications
-            </h2>
-          </div>
-
-          <div className="glass-surface mt-8 divide-y divide-black/[0.06] rounded-3xl px-6 dark:divide-white/[0.08] sm:px-8">
-            {siteConfig.exhibitions.map((entry) => (
-              <div
-                key={`${entry.year}-${entry.title}`}
-                className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:items-center sm:gap-4"
-              >
-                <span className="font-mono text-xs tabular-nums text-[#646B7A] dark:text-[#8E97AA] sm:col-span-2">
-                  {entry.year} · {entry.type}
-                </span>
-                <h3 className="text-sm font-semibold tracking-tight text-[#111318] dark:text-[#F4F5F8] sm:col-span-5 sm:text-base">
-                  {entry.title}
-                </h3>
-                <p className="text-sm text-[#4E5564] dark:text-[#A4AEBF] sm:col-span-3">
-                  {entry.venue}
-                </p>
-                <p className="text-xs text-[#646B7A] dark:text-[#8E97AA] sm:col-span-2 sm:text-right">
-                  {entry.city}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Selected Clients & Testimonials */}
-        <section className="mt-20">
-          <div className="border-b border-black/[0.07] pb-6 dark:border-white/[0.09]">
-            <p className="text-xs font-medium text-[#5A6170] dark:text-[#9AA3B5]">
-              03. Houses &amp; Editorial Partners
-            </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#111318] dark:text-[#F4F5F8] sm:text-3xl">
-              Selected Clients &amp; Collaborators
-            </h2>
-          </div>
-
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {siteConfig.clients.map((client) => (
-              <div
-                key={client}
-                className="glass-surface flex min-h-[76px] items-center justify-center rounded-2xl px-4 text-center"
-              >
-                <span className="font-serif text-lg tracking-wide text-[#1D212B] dark:text-[#E7ECF5]">
-                  {client}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-            {siteConfig.testimonials.map((item) => (
-              <blockquote
-                key={item.author}
-                className="glass-surface flex flex-col justify-between rounded-3xl p-7"
-              >
-                <p className="font-serif text-xl leading-relaxed text-[#1A1E28] dark:text-[#EDF1F7]">
-                  “{item.quote}”
-                </p>
-                <footer className="mt-6 border-t border-black/[0.06] pt-4 text-xs text-[#5A6170] dark:border-white/[0.08] dark:text-[#9AA3B5]">
-                  <span className="font-semibold text-[#111318] dark:text-[#F4F5F8]">
-                    {item.author}
+            <div className="divide-y divide-[var(--surface-border)]">
+              {siteConfig.philosophy.body.map((paragraph, index) => (
+                <motion.article
+                  key={chapterTitles[index]}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.55,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="grid gap-3 py-7 sm:grid-cols-[3.5rem_1fr] sm:gap-5 sm:py-9"
+                >
+                  <span className="font-mono text-xs tabular-nums text-[#8faed9]/65">
+                    {String(index + 1).padStart(2, '0')}
                   </span>
-                  <span aria-hidden="true" className="mx-2">·</span>
-                  <span>
-                    {item.role}, {item.organization}
-                  </span>
-                </footer>
-              </blockquote>
-            ))}
+                  <div>
+                    <h3 className="font-serif text-2xl leading-tight text-[#e9f0fb] sm:text-3xl">
+                      {chapterTitles[index]}
+                    </h3>
+                    <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#c4d1e5]/75 sm:text-base">
+                      {paragraph}
+                    </p>
+                  </div>
+                </motion.article>
+              ))}
+            </div>
           </div>
         </section>
+
+        <motion.section
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="about-callout relative mb-20 overflow-hidden rounded-[2rem] border border-[var(--surface-border)] px-6 py-10 sm:px-12 sm:py-14"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-[#417dc7]/15 blur-[100px]"
+          />
+          <div className="relative flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#9cbbe8]/65">
+                Keep walking · Keep observing
+              </p>
+              <h2 className="mt-3 font-serif text-4xl leading-[0.98] tracking-tight text-[#f6f4ef] sm:text-5xl">
+                Every story begins with a moment.
+              </h2>
+            </div>
+            <Link
+              href="/contact"
+              className="home-primary-button inline-flex min-h-12 shrink-0 items-center gap-3 rounded-full px-5 text-sm font-medium transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#315d96] dark:focus-visible:outline-white"
+            >
+              Tell me about yours
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </motion.section>
       </div>
 
       <Footer />

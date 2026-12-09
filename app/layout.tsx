@@ -5,9 +5,9 @@ import {
   Plus_Jakarta_Sans,
 } from 'next/font/google';
 import './globals.css';
-import { ThemeProvider } from '@/components/ui/ThemeProvider';
 import { Navbar } from '@/components/ui/Navbar';
 import { PageTransition } from '@/components/ui/PageTransition';
+import { ThemeProvider } from '@/components/ui/ThemeProvider';
 import { siteConfig } from '@/data/siteConfig';
 
 const jakarta = Plus_Jakarta_Sans({
@@ -61,7 +61,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${jakarta.variable} ${cormorant.variable} ${jetbrains.variable}`}
     >
-      <body suppressHydrationWarning className="font-sans antialiased selection:bg-[#111318] selection:text-white dark:selection:bg-white dark:selection:text-[#090B10]">
+      <body className="font-sans antialiased selection:bg-[#b7d5ff] selection:text-[#07152e]">
         <ThemeProvider>
           <Navbar />
           <main>

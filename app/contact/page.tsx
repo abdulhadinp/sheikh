@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { ContactStudio } from '@/components/contact/ContactStudio';
 
 export const metadata: Metadata = {
-  title: 'Contact & Booking',
+  title: 'Share a Story',
   description:
-    'Book a portrait, editorial, or commercial photography session with Claire Moreau in Paris or New York.',
+    'Get in touch about portraits, personal milestones, street photography, or a photo story.',
 };
 
 export default function ContactPage() {

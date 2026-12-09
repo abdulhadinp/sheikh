@@ -3,17 +3,16 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { siteConfig } from '@/data/siteConfig';
+import { useTheme } from '@/components/ui/ThemeProvider';
 
 export function Navbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  // Avoid backdrop-filter directly over the WebGL canvas on Home for locked 60fps
-  const isHome = pathname === '/';
-  const pillSurfaceClass = isHome ? 'webgl-hud-surface' : 'glass-surface';
+  const { isDark, toggleTheme } = useTheme();
+  const pillSurfaceClass = 'site-nav-surface';
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 px-4 pt-4 sm:px-6 sm:pt-5 pointer-events-none">
@@ -25,7 +24,7 @@ export function Navbar() {
           href="/"
           className="text-base font-semibold tracking-tight text-[#111318] dark:text-[#F4F5F8] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111318] dark:focus-visible:outline-white"
         >
-          {siteConfig.brandName}
+          Shikha Kiran
         </Link>
 
         {/* Zone 2: Clean single-line text navigation links */}
@@ -68,8 +67,18 @@ export function Navbar() {
             href="/contact"
             className="hidden md:inline-flex items-center justify-center rounded-full bg-[#111318] px-4 py-2 text-xs font-medium tracking-tight text-white transition-transform duration-150 hover:scale-[1.02] hover:bg-[#232732] dark:bg-white dark:text-[#090B10] dark:hover:bg-[#E7EBF2] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111318] dark:focus-visible:outline-white"
           >
-            Book Session
+            Start a conversation
           </Link>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme`}
+            title={`Switch to ${isDark ? 'light' : 'dark'} theme`}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-black/10 text-[#24344c] transition-colors hover:bg-black/5 dark:border-white/15 dark:text-[#e5edf9] dark:hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315d96] dark:focus-visible:outline-white"
+          >
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
 
           <button
             type="button"
@@ -121,7 +130,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="mt-2 flex min-h-[44px] items-center justify-center rounded-full bg-[#111318] px-5 text-sm font-medium text-white dark:bg-white dark:text-[#090B10]"
               >
-                Book Session
+                Start a conversation
               </Link>
             </div>
           </motion.nav>

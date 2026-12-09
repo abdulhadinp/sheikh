@@ -1,307 +1,406 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import { ArrowDown, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
 import {
-  ArrowRight,
-  ChevronDown,
-  ChevronUp,
-  Eye,
-  Moon,
-  Pause,
-  Play,
-  Sun,
-} from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
-import {
-  getCarouselPortraits,
-  PORTRAIT_CATEGORIES,
-  portraits as allPortraits,
-  type PortraitCategory,
-  type PortraitItem,
-} from '@/data/portraits';
-import { useGlassTheme } from '@/components/ui/ThemeProvider';
-import {
-  getTreatmentImageClass,
-  PortraitLightbox,
-} from '@/components/ui/PortraitLightbox';
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from 'motion/react';
+import { portraits, type PortraitItem } from '@/data/portraits';
+import { siteConfig } from '@/data/siteConfig';
 import { Footer } from '@/components/ui/Footer';
+import { getTreatmentImageClass, PortraitLightbox } from '@/components/ui/PortraitLightbox';
 
-const GlassCarouselCanvas = dynamic(
-  () =>
-    import('@/components/three/GlassCarouselCanvas').then(
-      (mod) => mod.GlassCarouselCanvas
-    ),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-full w-full items-center justify-center bg-[#F4F5F8] dark:bg-[#090B10]">
-        <div className="text-center">
-          <p className="text-sm font-medium text-[#525866] dark:text-[#9AA3B5]">
-            Calibrating optical glass stage
-          </p>
-        </div>
-      </div>
-    ),
-  }
-);
+const cardDepth = [
+  'mt-11 scale-[0.82] opacity-60',
+  'mt-5 scale-[0.92] opacity-85',
+  'mt-0 scale-100 opacity-100',
+  'mt-7 scale-[0.88] opacity-75',
+];
 
 export function HomeShowcase() {
-  const { isDark, toggleTheme } = useGlassTheme();
-  const [selectedCategory, setSelectedCategory] = useState<PortraitCategory>('All');
-  const [isPaused, setIsPaused] = useState(false);
-  const [dockVisible, setDockVisible] = useState(true);
-  const [activeFrontPortrait, setActiveFrontPortrait] = useState<PortraitItem>(
-    allPortraits[0]
-  );
+  const prefersReducedMotion = useReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
+  const [isMarqueePaused, setIsMarqueePaused] = useState(false);
   const [lightboxPortrait, setLightboxPortrait] = useState<PortraitItem | null>(null);
-
-  const carouselDeck = useMemo(
-    () => getCarouselPortraits(selectedCategory),
-    [selectedCategory]
+  const heroScrollProgress = useMotionValue(0);
+  const photographerOpacity = useTransform(
+    heroScrollProgress,
+    [0, 0.22, 0.85, 1],
+    [1, 1, 0.2, 0]
   );
 
-  const displayedFrontPortrait = useMemo(
-    () =>
-      carouselDeck.find((p) => p.id === activeFrontPortrait.id) ??
-      carouselDeck[0],
-    [carouselDeck, activeFrontPortrait]
-  );
-
-  // Keyboard shortcut 'H' to toggle cinema/zen mode dock
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (
-        e.key.toLowerCase() === 'h' &&
-        !(e.target instanceof HTMLInputElement) &&
-        !(e.target instanceof HTMLTextAreaElement)
-      ) {
-        setDockVisible((v) => !v);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+    let frame = 0;
+    const updateProgress = () => {
+      frame = 0;
+      const hero = heroRef.current;
+      if (!hero) return;
 
-  const handleActivePortraitChange = useCallback((portrait: PortraitItem) => {
-    setActiveFrontPortrait(portrait);
-  }, []);
+      const progress = -hero.getBoundingClientRect().top / hero.offsetHeight;
+      heroScrollProgress.set(Math.min(1, Math.max(0, progress)));
+    };
+    const scheduleUpdate = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(updateProgress);
+    };
+
+    scheduleUpdate();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+    };
+  }, [heroScrollProgress]);
+
+  const renderMarqueeCard = (
+    portrait: PortraitItem,
+    index: number,
+    isDuplicate = false
+  ) => {
+    const classes = `group relative mt-0 aspect-[4/5] w-[clamp(128px,16vw,218px)] shrink-0 overflow-hidden rounded-[1.25rem] border border-white/15 bg-[#10264a] shadow-[0_24px_65px_-28px_rgba(0,0,0,0.9)] transition-[transform,opacity] duration-700 ease-out hover:!translate-y-0 hover:!scale-100 hover:!opacity-100 ${cardDepth[index % cardDepth.length]}`;
+    const contents = (
+      <>
+        <Image
+          src={portrait.imageUrl}
+          alt={isDuplicate ? '' : `${portrait.title} portrait`}
+          fill
+          sizes="(max-width: 640px) 128px, 218px"
+          loading={isDuplicate || index > 0 ? 'lazy' : undefined}
+          priority={!isDuplicate && index === 0}
+          className={`object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05] ${getTreatmentImageClass(portrait.treatment)}`}
+        />
+        <span className="absolute inset-0 bg-gradient-to-t from-[#061329]/90 via-transparent to-transparent" />
+        <span className="absolute inset-x-3 bottom-3 text-left">
+          <span className="block font-mono text-[9px] uppercase tracking-[0.2em] text-[#c5d8fa]/75">
+            {portrait.index} / {portrait.category}
+          </span>
+          <span className="mt-1 block text-xs font-medium leading-snug text-white sm:text-sm">
+            {portrait.title}
+          </span>
+        </span>
+      </>
+    );
+
+    if (isDuplicate) {
+      return (
+        <div key={`echo-${portrait.id}`} aria-hidden="true" className={classes}>
+          {contents}
+        </div>
+      );
+    }
+
+    return (
+      <button
+        key={portrait.id}
+        type="button"
+        onClick={() => setLightboxPortrait(portrait)}
+        aria-label={`View ${portrait.title}`}
+        className={`${classes} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#b7d5ff]`}
+      >
+        {contents}
+      </button>
+    );
+  };
 
   return (
-    <div className="relative bg-[#F4F5F8] text-[#111318] dark:bg-[#090B10] dark:text-[#F4F5F8]">
-      {/* Full-Viewport 360° Interactive 3D Liquid Glass Stage */}
+    <div className="home-showcase overflow-hidden">
       <section
-        aria-label="360-degree 3D Glass Portrait Showcase"
-        className="relative h-[100dvh] w-full overflow-hidden"
+        ref={heroRef}
+        aria-labelledby="home-title"
+        className="portfolio-hero relative isolate min-h-[max(720px,100svh)] overflow-hidden"
       >
-        <GlassCarouselCanvas
-          portraits={carouselDeck}
-          isDark={isDark}
-          isPaused={isPaused || lightboxPortrait !== null}
-          onSelectPortrait={setLightboxPortrait}
-          onActivePortraitChange={handleActivePortraitChange}
+        <div aria-hidden="true" className="portfolio-hero-grid absolute inset-0 opacity-60" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-36 top-[16%] h-[34rem] w-[34rem] rounded-full bg-[#2c67b4]/15 blur-[120px]"
         />
 
-        {/* Minimalist Editorial Overlay Header (Upper-Left, Unobstructive) */}
-        <div className="pointer-events-none absolute inset-x-0 top-20 z-20 mx-auto max-w-6xl px-5 sm:top-24 sm:px-8">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-lg">
-              <p className="text-xs font-medium text-[#5A6170] dark:text-[#9AA3B5]">
-                Paris & New York · Optical Portrait Monograph
-              </p>
-              <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-[#111318] dark:text-[#F4F5F8] sm:text-5xl text-balance leading-[1.06]">
-                Portraits suspended in{' '}
-                <span className="font-serif font-normal italic">liquid glass.</span>
-              </h1>
-            </div>
+        <div className="absolute inset-x-0 top-[17%] z-10 mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+          <div>
+            <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#bed4fb]/65 sm:text-xs">
+              Portraits · Street photography · Photo stories
+            </p>
+            <p className="mt-1 text-xs text-[#d9e3f5]/45">
+              A moving index of moments worth remembering
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsMarqueePaused((paused) => !paused)}
+            aria-label={isMarqueePaused ? 'Play portrait carousel' : 'Pause portrait carousel'}
+            className="portrait-marquee-pause inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[#07152e]/55 text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#b7d5ff]"
+          >
+            {isMarqueePaused ? (
+              <Play className="h-4 w-4" />
+            ) : (
+              <Pause className="h-4 w-4" />
+            )}
+          </button>
+        </div>
 
-            <div className="pointer-events-auto flex items-center gap-3 self-start sm:self-end">
-              <Link
-                href="/portraits"
-                className="webgl-hud-surface inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-medium text-[#111318] transition-transform duration-150 hover:-translate-y-0.5 dark:text-[#F4F5F8] whitespace-nowrap shrink-0"
-              >
-                <span>View Full Archive</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+        <div
+          className="portrait-marquee absolute inset-x-0 top-[22%] z-10 h-[330px] overflow-hidden sm:h-[390px]"
+          role="region"
+          aria-label="Sliding selected portrait photographs"
+        >
+          <div
+            className="portrait-marquee-track flex w-max items-start"
+            style={{ animationPlayState: isMarqueePaused ? 'paused' : 'running' }}
+          >
+            <div className="portrait-marquee-group flex w-max items-start gap-4 px-5 sm:gap-6 sm:px-8">
+              {portraits.map((portrait, index) =>
+                renderMarqueeCard(portrait, index)
+              )}
+            </div>
+            <div
+              className="portrait-marquee-group flex w-max items-start gap-4 px-5 sm:gap-6 sm:px-8"
+              aria-hidden="true"
+            >
+              {portraits.map((portrait, index) =>
+                renderMarqueeCard(portrait, index, true)
+              )}
             </div>
           </div>
         </div>
 
-        {/* Unified Collapsible Bottom Control Dock (Zero Center Occlusion) */}
-        <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex flex-col items-center px-3 sm:bottom-5">
-          {/* Collapse / Expand Cinema Mode Toggle */}
-          <button
-            type="button"
-            onClick={() => setDockVisible((v) => !v)}
-            aria-expanded={dockVisible}
-            className="webgl-hud-surface pointer-events-auto mb-2 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-medium text-[#4D5463] transition-colors hover:text-[#111318] dark:text-[#A3ACBE] dark:hover:text-white whitespace-nowrap shrink-0"
+        <div
+          aria-hidden="true"
+          className="home-hero-bottom-fade pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-[54%]"
+        />
+
+        <motion.div
+          style={{ opacity: photographerOpacity }}
+          className="home-portrait-fade pointer-events-none absolute bottom-0 left-[75%] z-20 aspect-[470/930] w-[min(72vw,48svh)] -translate-x-1/2 sm:left-[66%] sm:w-[min(56vw,50svh)]"
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.8,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            className="relative h-full w-full"
           >
-            {dockVisible ? (
-              <>
-                <ChevronDown className="h-3.5 w-3.5" />
-                <span>Hide Controls</span>
-              </>
-            ) : (
-              <>
-                <ChevronUp className="h-3.5 w-3.5" />
-                <span>Show Controls</span>
-              </>
-            )}
-          </button>
+            <Image
+              src={siteConfig.photographerHeroCutout}
+              alt="Claire Moreau holding her camera"
+              fill
+              priority
+              sizes="(max-width: 640px) 82vw, 50vh"
+              className="object-contain object-bottom drop-shadow-[0_24px_60px_rgba(0,0,0,0.4)]"
+            />
+          </motion.div>
+        </motion.div>
 
-          <AnimatePresence initial={false}>
-            {dockVisible && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 24 }}
-                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="webgl-hud-surface pointer-events-auto flex w-full max-w-[920px] flex-col gap-2.5 rounded-3xl p-2.5 sm:flex-row sm:items-center sm:justify-between sm:rounded-full sm:px-3.5 sm:py-2"
+        <div className="absolute inset-x-0 bottom-[8%] z-30 mx-auto max-w-7xl px-5 sm:bottom-[10%] sm:px-8">
+          <div className="flex items-end justify-between gap-6">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.7,
+                delay: prefersReducedMotion ? 0 : 0.12,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className="hero-copy-panel max-w-[42rem]"
+            >
+              <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-[#b8d5ff]/70 sm:text-xs">
+                Portrait &amp; street photographer
+              </p>
+              <h1
+                id="home-title"
+                className="mt-3 max-w-[9ch] font-serif text-[clamp(3.2rem,8vw,7.25rem)] leading-[0.84] tracking-[-0.055em] text-[#f6f4ef] sm:max-w-[10ch]"
               >
-                {/* Category Filter Buttons (Dynamically swap 3D card textures) */}
-                <div
-                  role="tablist"
-                  aria-label="Filter 3D portraits by category"
-                  className="flex items-center gap-1 overflow-x-auto pb-0.5 sm:pb-0"
+                Stories in the{' '}
+                <span className="italic text-[#a9c8f4]">small moments.</span>
+              </h1>
+              <p className="mt-5 max-w-md text-sm leading-relaxed text-[#d2dced]/75 sm:text-base">
+                Photographs shaped by patient observation—people, places, and the
+                everyday details that might otherwise go unnoticed.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/portraits"
+                  className="home-primary-button inline-flex min-h-12 items-center gap-3 rounded-full px-5 text-sm font-medium transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#315d96] dark:focus-visible:outline-white"
                 >
-                  {PORTRAIT_CATEGORIES.map((category) => {
-                    const active = selectedCategory === category;
-                    return (
-                      <button
-                        key={category}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setSelectedCategory(category)}
-                        className={`min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 ${
-                          active
-                            ? 'bg-[#111318] text-white dark:bg-white dark:text-[#090B10]'
-                            : 'text-[#4F5665] hover:bg-black/5 hover:text-[#111318] dark:text-[#A3ACBE] dark:hover:bg-white/10 dark:hover:text-white'
-                        }`}
-                      >
-                        {category}
-                      </button>
-                    );
-                  })}
-                </div>
+                  <span>Explore the work</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/contact"
+                  className="home-secondary-button inline-flex min-h-12 items-center rounded-full border px-5 text-sm font-medium transition-colors hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#315d96] dark:focus-visible:outline-white"
+                >
+                  Share your story
+                </Link>
+              </div>
+            </motion.div>
 
-                {/* Front Plate Readout + Rotation & Glass Mode Controls */}
-                <div className="flex items-center justify-between gap-2 border-t border-black/[0.06] pt-2 sm:justify-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3 dark:border-white/[0.09]">
-                  <button
-                    type="button"
-                    onClick={() => setLightboxPortrait(displayedFrontPortrait)}
-                    className="inline-flex min-h-[36px] max-w-[200px] items-center gap-2 rounded-full px-3 py-1.5 text-left text-xs font-medium text-[#111318] transition-colors hover:bg-black/5 dark:text-[#F4F5F8] dark:hover:bg-white/10"
-                    title={`Inspect ${displayedFrontPortrait.title}`}
-                  >
-                    <Eye className="h-3.5 w-3.5 shrink-0 text-[#5A6170] dark:text-[#9AA3B5]" />
-                    <span className="truncate">{displayedFrontPortrait.title}</span>
-                  </button>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setIsPaused((p) => !p)}
-                      aria-label={isPaused ? 'Resume 360 rotation' : 'Pause 360 rotation'}
-                      title={isPaused ? 'Resume rotation' : 'Pause rotation'}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/10 text-[#111318] transition-colors hover:bg-black/5 dark:border-white/15 dark:text-[#F4F5F8] dark:hover:bg-white/10"
-                    >
-                      {isPaused ? (
-                        <Play className="h-3.5 w-3.5" />
-                      ) : (
-                        <Pause className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={toggleTheme}
-                      aria-label={
-                        isDark
-                          ? 'Switch to Alabaster Light Glass'
-                          : 'Switch to Obsidian Dark Glass'
-                      }
-                      title={isDark ? 'Alabaster Light Glass' : 'Obsidian Dark Glass'}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/10 text-[#111318] transition-colors hover:bg-black/5 dark:border-white/15 dark:text-[#F4F5F8] dark:hover:bg-white/10"
-                    >
-                      {isDark ? (
-                        <Sun className="h-3.5 w-3.5" />
-                      ) : (
-                        <Moon className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+            <a
+              href="#selected-work"
+              className="home-scroll-link mb-1 hidden shrink-0 items-center gap-2 text-xs uppercase tracking-[0.2em] transition-colors lg:inline-flex"
+            >
+              Scroll to explore
+              <ArrowDown className="h-4 w-4" />
+            </a>
+          </div>
         </div>
       </section>
 
-      {/* Curated Editorial Plates Section below the 3D Stage */}
-      <section className="relative z-10 mx-auto max-w-6xl px-4 pt-20 pb-8 sm:px-6">
-        <div className="flex flex-col gap-4 border-b border-black/[0.07] pb-8 dark:border-white/[0.09] sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-medium text-[#5A6170] dark:text-[#9AA3B5]">
-              Selected Index · Drag 3D ring above or inspect individual plates
+      <section id="selected-work" className="home-selected-work relative z-10 px-5 py-24 sm:px-8 sm:py-32">
+        <div className="mx-auto max-w-7xl">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.65, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col gap-6 border-b border-[var(--surface-border)] pb-8 sm:flex-row sm:items-end sm:justify-between"
+          >
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#9cbbe8]/65">
+                01 — Selected frames
+              </p>
+              <h2 className="mt-3 max-w-2xl font-serif text-4xl leading-[0.95] tracking-tight text-[#f6f4ef] sm:text-6xl">
+                A study in being <span className="italic text-[#a9c8f4]">seen.</span>
+              </h2>
+            </div>
+            <Link
+              href="/portraits"
+              className="home-link inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#d8e5f7] transition-colors"
+            >
+              View the complete archive
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </motion.div>
+
+          <div className="mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {portraits.slice(0, 6).map((portrait, index) => (
+              <motion.button
+                key={portrait.id}
+                type="button"
+                onClick={() => setLightboxPortrait(portrait)}
+                initial={{ opacity: 0, y: 26 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.16 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.65,
+                  delay: prefersReducedMotion ? 0 : (index % 3) * 0.08,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="home-work-card group rounded-[1.4rem] border p-2.5 text-left transition-colors hover:border-[#a9c8f4]/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#315d96] dark:focus-visible:outline-[#b7d5ff]"
+              >
+                <div
+                  className={`home-work-card-image relative w-full overflow-hidden rounded-[1rem] ${portrait.aspectClass}`}
+                >
+                  <Image
+                    src={portrait.imageUrl}
+                    alt={portrait.title}
+                    fill
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 30vw"
+                    className={`object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] ${getTreatmentImageClass(portrait.treatment)}`}
+                  />
+                </div>
+                <div className="flex items-end justify-between gap-3 px-2 pb-2 pt-4">
+                  <div className="min-w-0">
+                    <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#a9c8f4]/65">
+                      {portrait.index} · {portrait.category}
+                    </p>
+                    <h3 className="mt-1.5 truncate text-sm font-medium text-[#f6f4ef] sm:text-base">
+                      {portrait.title}
+                    </h3>
+                  </div>
+                  <ArrowUpRight className="home-card-arrow mb-0.5 h-4 w-4 shrink-0 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
+                </div>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="home-approach relative overflow-hidden border-y px-5 py-24 sm:px-8 sm:py-32">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-40 top-1/2 h-[28rem] w-[28rem] -translate-y-1/2 rounded-full bg-[#2b5b9c]/15 blur-[110px]"
+        />
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="relative mx-auto grid max-w-7xl gap-10 md:grid-cols-12 md:items-end"
+        >
+          <div className="md:col-span-7">
+            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#9cbbe8]/65">
+              02 — The way of seeing
             </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl text-balance">
-              Recent Commissions & Monochrome Studies
+            <h2 className="mt-4 max-w-3xl font-serif text-4xl leading-[0.96] tracking-tight text-[#f6f4ef] sm:text-6xl">
+              Look closer.
+              <br />
+              <span className="italic text-[#a9c8f4]">Let stories unfold.</span>
             </h2>
           </div>
-
-          <Link
-            href="/portraits"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#111318] hover:opacity-75 dark:text-[#F4F5F8] whitespace-nowrap shrink-0"
-          >
-            <span>Explore all {allPortraits.length} plates</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {allPortraits.slice(0, 4).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setLightboxPortrait(item)}
-              className="glass-surface group flex flex-col overflow-hidden rounded-3xl p-3 text-left transition-transform duration-200 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111318] dark:focus-visible:outline-white"
+          <div className="md:col-span-5">
+            <p className="text-sm leading-relaxed text-[#d2dced]/75 sm:text-base">
+              Photography is a way of observing the world and holding on to
+              ordinary moments—the expressions, surroundings, and small details
+              that make a story personal.
+            </p>
+            <Link
+              href="/about"
+              className="home-link mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium transition-colors"
             >
-              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[18px] bg-[#E5E8EF] dark:bg-[#141926]">
-                <Image
-                  src={item.imageUrl}
-                  alt={item.title}
-                  fill
-                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 22vw"
-                  referrerPolicy="no-referrer"
-                  className={`object-cover transition-transform duration-500 group-hover:scale-[1.03] ${getTreatmentImageClass(item.treatment)}`}
-                />
-              </div>
-              <div className="px-1.5 pt-4 pb-1.5">
-                <p className="text-xs text-[#646B7A] dark:text-[#8E97AA]">
-                  <span>{item.index}</span>
-                  <span aria-hidden="true" className="mx-1.5">·</span>
-                  <span>{item.category}</span>
-                </p>
-                <h3 className="mt-1 text-sm font-semibold tracking-tight text-[#111318] dark:text-[#F4F5F8]">
-                  {item.title}
-                </h3>
-                <p className="mt-1 font-mono text-[11px] tabular-nums text-[#646B7A] dark:text-[#8E97AA]">
-                  {item.exif.focalLength} · {item.exif.aperture} · {item.exif.iso}
-                </p>
-              </div>
-            </button>
-          ))}
-        </div>
+              Read the story behind the lens
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </motion.div>
+      </section>
+
+      <section className="px-5 py-24 sm:px-8 sm:py-32">
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="home-contact-card relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border px-6 py-12 sm:px-12 sm:py-16"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-[#417dc7]/15 blur-[100px]"
+          />
+          <div className="relative max-w-3xl">
+            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#9cbbe8]/65">
+              03 — Keep a story close
+            </p>
+            <h2 className="mt-4 font-serif text-4xl leading-[0.95] tracking-tight text-[#f6f4ef] sm:text-6xl">
+              Let&apos;s make something <span className="italic text-[#a9c8f4]">meaningful.</span>
+            </h2>
+            <p className="mt-5 max-w-xl text-sm leading-relaxed text-[#d2dced]/75 sm:text-base">
+              From a family milestone to a moment on the street, tell me what
+              you would like to remember.
+            </p>
+            <Link
+              href="/contact"
+              className="home-primary-button mt-8 inline-flex min-h-12 items-center gap-3 rounded-full px-5 text-sm font-medium transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#315d96] dark:focus-visible:outline-white"
+            >
+              Start a conversation
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </motion.div>
       </section>
 
       <Footer />
 
-      {/* Liquid Glass Lightbox Modal */}
       <PortraitLightbox
         portrait={lightboxPortrait}
-        portraits={allPortraits}
+        portraits={portraits}
         onClose={() => setLightboxPortrait(null)}
         onNavigate={setLightboxPortrait}
       />

@@ -272,7 +272,7 @@ export function GlassCarouselCanvas({
               key={item.id}
               type="button"
               onClick={() => onSelectPortrait(item)}
-              className="glass-surface group relative aspect-[3/4] overflow-hidden rounded-2xl p-2 text-left transition-transform duration-300 hover:-translate-y-1"
+              className="dark-panel group relative aspect-[3/4] overflow-hidden rounded-2xl p-2 text-left transition-transform duration-300 hover:-translate-y-1"
             >
               <div className="relative h-full w-full overflow-hidden rounded-xl">
                 <Image

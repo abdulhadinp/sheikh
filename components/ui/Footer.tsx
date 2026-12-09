@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { ArrowUp, Moon, Sun } from 'lucide-react';
 import { siteConfig } from '@/data/siteConfig';
-import { useGlassTheme } from '@/components/ui/ThemeProvider';
+import { useTheme } from '@/components/ui/ThemeProvider';
 
 export function Footer() {
-  const { isDark, toggleTheme } = useGlassTheme();
+  const { isDark, toggleTheme } = useTheme();
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -14,14 +14,14 @@ export function Footer() {
 
   return (
     <footer className="relative z-10 mx-auto max-w-6xl px-4 pt-12 pb-10 sm:px-6">
-      <div className="glass-surface rounded-3xl px-6 py-8 sm:px-10 sm:py-10">
+      <div className="dark-panel rounded-3xl px-6 py-8 sm:px-10 sm:py-10">
         <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="text-base font-semibold tracking-tight text-[#111318] dark:text-[#F4F5F8]">
               {siteConfig.brandName}
             </p>
-            <p className="mt-1.5 text-sm text-[#5A6070] dark:text-[#9AA3B5]">
-              {siteConfig.studioLocation} · {siteConfig.secondaryBase}
+            <p className="mt-1.5 max-w-md text-sm text-[#526078] dark:text-[#A3ACBE]">
+              Portraits, street photographs, and stories from everyday life.
             </p>
           </div>
 
@@ -41,17 +41,18 @@ export function Footer() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-black/10 bg-white/60 px-4 py-2 text-xs font-medium text-[#111318] transition-colors hover:bg-white dark:border-white/15 dark:bg-white/10 dark:text-[#F4F5F8] dark:hover:bg-white/15 whitespace-nowrap shrink-0"
+              aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme`}
+              title={`Switch to ${isDark ? 'light' : 'dark'} theme`}
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-black/10 px-4 text-xs font-medium text-[#24344c] transition-colors hover:bg-black/5 dark:border-white/15 dark:text-[#e5edf9] dark:hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315d96] dark:focus-visible:outline-white"
             >
-              {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-              <span>{isDark ? 'Alabaster Glass' : 'Obsidian Glass'}</span>
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              <span>{isDark ? 'Light theme' : 'Dark theme'}</span>
             </button>
-
             <button
               type="button"
               onClick={scrollToTop}
               aria-label="Scroll back to top"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white/60 text-[#111318] transition-transform duration-150 hover:-translate-y-0.5 hover:bg-white dark:border-white/15 dark:bg-white/10 dark:text-[#F4F5F8] dark:hover:bg-white/15 shrink-0"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/10 text-[#24344c] transition-transform duration-150 hover:-translate-y-0.5 hover:bg-black/5 dark:border-white/15 dark:text-[#F4F5F8] dark:hover:bg-white/10"
             >
               <ArrowUp className="h-4 w-4" />
             </button>

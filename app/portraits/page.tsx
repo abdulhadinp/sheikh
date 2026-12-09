@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { PortraitsArchive } from '@/components/portraits/PortraitsArchive';
 
 export const metadata: Metadata = {
-  title: 'Portraits Archive',
+  title: 'Photography Archive',
   description:
-    'Explore editorial, studio, natural light, and monochrome portrait commissions with full camera EXIF telemetry.',
+    'Explore portraits, street photographs, and visual stories shaped by everyday life.',
 };
 
 export default function PortraitsPage() {
