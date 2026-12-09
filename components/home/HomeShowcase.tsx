@@ -1,17 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-} from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { portraits, type PortraitItem } from '@/data/portraits';
-import { siteConfig } from '@/data/siteConfig';
 import { Footer } from '@/components/ui/Footer';
 import { getTreatmentImageClass, PortraitLightbox } from '@/components/ui/PortraitLightbox';
 
@@ -24,40 +18,8 @@ const cardDepth = [
 
 export function HomeShowcase() {
   const prefersReducedMotion = useReducedMotion();
-  const heroRef = useRef<HTMLElement>(null);
   const [isMarqueePaused, setIsMarqueePaused] = useState(false);
   const [lightboxPortrait, setLightboxPortrait] = useState<PortraitItem | null>(null);
-  const heroScrollProgress = useMotionValue(0);
-  const photographerOpacity = useTransform(
-    heroScrollProgress,
-    [0, 0.12, 0.72, 0.95],
-    [1, 1, 0.18, 0]
-  );
-
-  useEffect(() => {
-    let frame = 0;
-    const updateProgress = () => {
-      frame = 0;
-      const hero = heroRef.current;
-      if (!hero) return;
-
-      const progress = -hero.getBoundingClientRect().top / hero.offsetHeight;
-      heroScrollProgress.set(Math.min(1, Math.max(0, progress)));
-    };
-    const scheduleUpdate = () => {
-      if (frame === 0) frame = window.requestAnimationFrame(updateProgress);
-    };
-
-    scheduleUpdate();
-    window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', scheduleUpdate);
-
-    return () => {
-      window.removeEventListener('scroll', scheduleUpdate);
-      window.removeEventListener('resize', scheduleUpdate);
-      if (frame !== 0) window.cancelAnimationFrame(frame);
-    };
-  }, [heroScrollProgress]);
 
   const renderMarqueeCard = (
     portrait: PortraitItem,
@@ -112,9 +74,8 @@ export function HomeShowcase() {
   return (
     <div className="home-showcase overflow-hidden">
       <section
-        ref={heroRef}
         aria-labelledby="home-title"
-        className="portfolio-hero relative isolate min-h-[max(720px,100svh)] overflow-hidden"
+        className="portfolio-hero relative isolate min-h-[100svh] overflow-hidden"
       >
         <div aria-hidden="true" className="portfolio-hero-grid absolute inset-0 opacity-60" />
         <div
@@ -122,7 +83,7 @@ export function HomeShowcase() {
           className="pointer-events-none absolute -right-36 top-[16%] h-[34rem] w-[34rem] rounded-full bg-[#2c67b4]/15 blur-[120px]"
         />
 
-        <div className="absolute inset-x-0 top-[17%] z-10 mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+        <div className="absolute inset-x-0 top-[14%] z-10 mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 md:top-[17%]">
           <div>
             <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#bed4fb]/65 sm:text-xs">
               Portraits · Street photography · Photo stories
@@ -146,7 +107,7 @@ export function HomeShowcase() {
         </div>
 
         <div
-          className="portrait-marquee absolute inset-x-0 top-[22%] z-10 h-[330px] overflow-hidden sm:h-[390px]"
+          className="portrait-marquee absolute inset-x-0 top-[20%] z-10 h-[330px] overflow-hidden sm:h-[390px] md:top-[22%]"
           role="region"
           aria-label="Sliding selected portrait photographs"
         >
@@ -175,31 +136,7 @@ export function HomeShowcase() {
           className="home-hero-bottom-fade pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-[54%]"
         />
 
-        <motion.div
-          style={{ opacity: photographerOpacity }}
-          className="home-portrait-fade pointer-events-none absolute bottom-0 left-[80%] z-20 aspect-[6/5] w-[min(62vw,44svh)] -translate-x-1/2 sm:left-[66%] sm:w-[min(52vw,62svh)]"
-        >
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: prefersReducedMotion ? 0 : 0.8,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            className="relative h-full w-full"
-          >
-            <Image
-              src={siteConfig.photographerHeroCutout}
-              alt="Shikha Kiran with her camera"
-              fill
-              priority
-              sizes="(max-width: 640px) 62vw, min(52vw, 62vh)"
-              className="object-contain object-bottom drop-shadow-[0_24px_60px_rgba(0,0,0,0.4)]"
-            />
-          </motion.div>
-        </motion.div>
-
-        <div className="absolute inset-x-0 bottom-[8%] z-30 mx-auto max-w-7xl px-5 sm:bottom-[10%] sm:px-8">
+        <div className="absolute inset-x-0 top-[calc(20%+208px)] z-30 mx-auto max-w-7xl px-5 sm:px-8 md:top-auto md:bottom-[2%]">
           <div className="flex items-end justify-between gap-6">
             <motion.div
               initial={{ opacity: 0, y: 24 }}
@@ -209,23 +146,25 @@ export function HomeShowcase() {
                 delay: prefersReducedMotion ? 0 : 0.12,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="hero-copy-panel max-w-[42rem]"
+              className="hero-copy-panel flex w-full max-w-[42rem] flex-col md:flex-1 md:max-w-none md:flex-row md:items-end md:gap-8"
             >
-              <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-[#b8d5ff]/70 sm:text-xs">
-                Portrait &amp; street photographer
-              </p>
-              <h1
-                id="home-title"
-                className="mt-3 max-w-[9ch] font-serif text-[clamp(3.2rem,8vw,7.25rem)] leading-[0.84] tracking-[-0.055em] text-[#f6f4ef] sm:max-w-[10ch]"
-              >
-                Stories in the{' '}
-                <span className="italic text-[#a9c8f4]">small moments.</span>
-              </h1>
-              <p className="mt-5 max-w-md text-sm leading-relaxed text-[#d2dced]/75 sm:text-base">
-                Photographs shaped by patient observation—people, places, and the
-                everyday details that might otherwise go unnoticed.
-              </p>
-              <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-[#b8d5ff]/70 sm:text-xs">
+                  Portrait &amp; street photographer
+                </p>
+                <h1
+                  id="home-title"
+                  className="mt-3 max-w-none font-serif text-[clamp(2.8rem,8vw,7.25rem)] leading-[0.84] tracking-[-0.055em] text-[#f6f4ef] md:max-w-[10ch]"
+                >
+                  Stories in the{' '}
+                  <span className="italic text-[#a9c8f4]">small moments.</span>
+                </h1>
+                <p className="mt-5 max-w-md text-sm leading-relaxed text-[#d2dced]/75 max-[359px]:text-[13px] max-[359px]:leading-[1.4] sm:text-base">
+                  Photographs shaped by patient observation—people, places, and the
+                  everyday details that might otherwise go unnoticed.
+                </p>
+              </div>
+              <div className="mt-4 flex flex-col items-start gap-3 max-[359px]:mt-3 md:mt-0 md:shrink-0 lg:flex-row lg:items-center">
                 <Link
                   href="/portraits"
                   className="home-primary-button inline-flex min-h-12 items-center gap-3 rounded-full px-5 text-sm font-medium transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#315d96] dark:focus-visible:outline-white"

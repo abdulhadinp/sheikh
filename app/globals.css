@@ -194,16 +194,6 @@ html.dark {
   );
 }
 
-@media (max-width: 639px) {
-  html:not(.dark) .hero-copy-panel::before {
-    display: none;
-  }
-}
-
-.home-portrait-fade {
-  will-change: opacity;
-}
-
 .home-showcase,
 .about-page,
 .contact-page {
@@ -389,11 +379,6 @@ html:not(.dark) .about-image-caption [class*="text-[#c5d8fa]"] {
   .portrait-marquee-track {
     animation: none;
     transform: translateX(0);
-  }
-
-  .home-portrait-fade {
-    opacity: 1 !important;
-    will-change: auto;
   }
 
   .portrait-marquee-group[aria-hidden='true'] {
