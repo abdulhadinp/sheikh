@@ -83,12 +83,12 @@ export function HomeShowcase() {
           className="pointer-events-none absolute -right-36 top-[16%] h-[34rem] w-[34rem] rounded-full bg-[#2c67b4]/15 blur-[120px]"
         />
 
-        <div className="absolute inset-x-0 top-[14%] z-10 mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 md:top-[17%]">
+        <div className="home-hero-intro absolute inset-x-0 z-10 mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
           <div>
             <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#bed4fb]/65 sm:text-xs">
               Portraits · Street photography · Photo stories
             </p>
-            <p className="mt-1 text-xs text-[#d9e3f5]/45">
+            <p className="mt-1 text-xs text-[#d9e3f5]/45 max-[359px]:hidden">
               A moving index of moments worth remembering
             </p>
           </div>
@@ -107,7 +107,7 @@ export function HomeShowcase() {
         </div>
 
         <div
-          className="portrait-marquee absolute inset-x-0 top-[20%] z-10 h-[330px] overflow-hidden sm:h-[390px] md:top-[22%]"
+          className="portrait-marquee absolute inset-x-0 z-10 h-[330px] overflow-hidden sm:h-[390px]"
           role="region"
           aria-label="Sliding selected portrait photographs"
         >
@@ -136,7 +136,7 @@ export function HomeShowcase() {
           className="home-hero-bottom-fade pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-[54%]"
         />
 
-        <div className="absolute inset-x-0 top-[calc(20%+208px)] z-30 mx-auto max-w-7xl px-5 sm:px-8 md:top-auto md:bottom-[2%]">
+        <div className="home-hero-copy absolute inset-x-0 z-30 mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex items-end justify-between gap-6">
             <motion.div
               initial={{ opacity: 0, y: 24 }}

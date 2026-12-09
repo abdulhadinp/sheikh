@@ -194,6 +194,28 @@ html.dark {
   );
 }
 
+.home-hero-intro {
+  top: clamp(12%, calc(98% - 622px), 24%);
+}
+
+.portrait-marquee {
+  top: clamp(22%, calc(98% - 523px), 38%);
+}
+
+.home-hero-copy {
+  bottom: 2%;
+}
+
+@media (min-width: 768px) {
+  .home-hero-intro {
+    top: 17%;
+  }
+
+  .portrait-marquee {
+    top: 22%;
+  }
+}
+
 .home-showcase,
 .about-page,
 .contact-page {
