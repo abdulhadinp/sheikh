@@ -1,0 +1,6 @@
+{
+  "name": "Claire Moreau — 3D Portrait Photography Portfolio",
+  "description": "An interactive 3D Liquid Glass portrait photography portfolio showcasing editorial, studio, natural light, and monochrome works by Claire Moreau.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
